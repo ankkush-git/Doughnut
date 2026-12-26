@@ -8,7 +8,10 @@ import { redirect } from 'next/navigation'
 let pool: ReturnType<typeof postgres> | undefined
 export function database(){
   if (!process.env.DATABASE_URL) throw Error('Missing DATABASE_URL')
-  return pool ??= postgres(process.env.DATABASE_URL,{ssl:'require',prepare:false,max:4})
+  key() // Reject invalid signing configuration before creating accounts.
+  return pool ??= postgres(process.env.DATABASE_URL,{
+    ssl:'require', prepare:false, max:2, idle_timeout:20, connect_timeout:10
+  })
 }
 function key(){
   const secret=process.env.JWT_SECRET

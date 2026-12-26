@@ -1,7 +1,9 @@
+import { notFound } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { createClient } from '../../utils/supabase/server'
 
 export default async function Page() {
+  if (process.env.NODE_ENV === 'production') notFound()
   const supabase = createClient(await cookies())
   const { data, error } = await supabase.from('todos').select('id,name')
   return (

@@ -1,9 +1,24 @@
-# crumb
+# Glazier
 
 Use supabase/schema.sql once on a fresh Supabase Postgres database. It creates the application tables and blocks direct browser access. It does not migrate existing Supabase Auth accounts. If the earlier schema was applied, use a separate migration and password enrollment flow before switching.
 
-Set DATABASE_URL in .env.local to the Supabase pooler connection string with the database password URL encoded. Use a server-only database role with access to the tables and appropriate RLS privileges. Never expose it to the browser. Set JWT_SECRET to a random 48-byte hex value per deployment. A local signing secret has already been generated. The public Supabase variables are for the separate /todos example only.
+Set DATABASE_URL in .env.local to the Supabase pooler connection string with the database password URL encoded. Use a server-only database role with access to the tables and appropriate RLS privileges. Never expose it to the browser. Set JWT_SECRET to a random 48-byte hex value per deployment. Generate a separate secret for each environment. The public Supabase variables are for the separate /todos example only.
 
 Run npm ci then npm run dev. Open http://localhost:3000/#signin. Registration creates a diner. Assign restaurant_owner, staff or admin in the database only. Signed sessions expire after eight hours and sign-out revokes the session. Use HTTPS in production.
 
 The account pages display identity and role. Restaurant discovery uses sample data and reservations are not persisted.
+
+## Deploy on Vercel
+
+1. Import ankkush-git/Doughnut from GitHub at https://vercel.com/new. Select main and the repository root. Use the Next.js preset with default build settings.
+2. Add these server-only variables for Production. Mark both sensitive. Do not commit the values.
+   - DATABASE_URL — use the Supabase Connect panel's transaction pooler URI (port 6543). URL-encode the password. Use a database account with access to the application tables.
+   - JWT_SECRET — use a unique random value. Generate one locally with Node in PowerShell using the command below.
+3. Deploy. The functions run in Dublin near the existing database. This project already has the application schema installed. The build does not run migrations.
+4. Check /, /#menu, and /#signin on the deployment. Confirm sign-in, role routing and sign-out. Redeploy after changing environment variables. Use a separate database and secret for previews if needed.
+
+PowerShell command to copy a fresh JWT secret to the clipboard:
+
+    node.exe -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))" | Set-Clipboard
+
+The /todos example is available only during local development. Production uses PostgreSQL directly and needs no public Supabase keys. Bag contents are in memory and the reservation form does not submit bookings.
