@@ -1,0 +1,85 @@
+.glaze{--dx:0px;--dy:0px;position:relative;isolation:isolate;height:100svh;min-height:590px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#ffffff28,transparent 65%),var(--flavor);color:var(--ink);transition:background-color .55s,color .4s;font:500 clamp(12px,1.1vw,17px) 'DM Sans',sans-serif}
+.glaze button{color:inherit;background:none;border:none;cursor:pointer;font:inherit;padding:0}
+.glaze header,.picker,.glaze nav,.buy,.glaze header button{display:flex;align-items:center;gap:2vw}
+.glaze header{position:absolute;inset:0 4% auto;height:10%;z-index:3}
+.glaze nav{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.glaze header button{gap:5px;font-size:.84em;letter-spacing:.06em}
+.brand,.flavor h1,.motto,.bigword,.glaze aside h2{font-family:'Bagel Fat One',sans-serif;font-weight:400;line-height:1}
+.brand{margin-right:auto;font-size:1.75em;letter-spacing:-.04em}
+.scene{position:absolute;inset:0;animation:appear .6s both}
+.bigword,.pastry,.topping{position:absolute;left:50%;top:46%;translate:-50% -50%;user-select:none}
+.bigword{pointer-events:none;opacity:.2;text-align:center;line-height:.94;letter-spacing:-.055em;transform:scaleX(.96);color:color-mix(in srgb,var(--ink),#bc3066 27%)}
+.pastry{width:min(34vw,57svh);filter:drop-shadow(0 3vh 2vh #310d182e);transition:transform .45s;transform:perspective(900px) rotateY(calc(var(--dx) / 3px * 1deg)) rotateX(calc(var(--dy) / -3px * 1deg));animation:pop .65s both}
+.surface{cursor:crosshair;touch-action:manipulation;position:relative}
+.surface img{display:block;width:100%;aspect-ratio:1.12;pointer-events:none}
+.surface i{position:absolute;width:1.1%;height:4%;border-radius:5px;box-shadow:1px 2px 2px #43142266;pointer-events:none}
+.topping{pointer-events:none;animation:bob 5s ease-in-out infinite alternate;transform:translate(var(--dx),var(--dy));transition:transform .7s;filter:drop-shadow(3px 8px 6px #4112221f)}
+.topping:nth-child(odd){transform:translate(calc(-1 * var(--dx)),calc(-1 * var(--dy)));filter:blur(.8px)}
+.flavor,.motto{position:absolute;bottom:8%;left:4%;width:29%}
+.glaze small{font:500 .8em monospace;letter-spacing:.09em}
+.flavor h1{font-size:clamp(25px,3.05vw,60px);margin:.22em 0}
+.flavor p{max-width:26em;line-height:1.45;margin:.65em 0 1.4em}
+.flavor div small,.picker button{border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:50px}
+.flavor div small{text-transform:uppercase;padding:.4em .7em;margin-right:5px}
+.buy{margin-top:2em;gap:1vw;white-space:nowrap;font-size:.95em}
+.buy button,.glaze aside a{background:var(--ink);color:var(--flavor);border-radius:40px;padding:.9em 1.4em}
+.motto{text-align:right;left:auto;right:4%;font-size:1.35em}
+.motto small{display:block;margin-top:1.6em;font-size:.55em;line-height:1.6}
+.picker{position:absolute;bottom:4%;left:50%;translate:-50% 0;gap:.5vw}
+.picker button{width:clamp(32px,4vw,68px);aspect-ratio:1;display:grid;place-items:center;transition:.3s}
+.picker button img{width:95%}
+.picker button svg{width:45%}
+.picker button[aria-pressed=true],.picker button:hover{transform:translateY(-5px);border-color:currentColor}
+.glaze aside{position:absolute;inset:0 0 0 auto;background:var(--flavor);padding:40px;width:min(430px,100%);z-index:5;box-shadow:-15px 0 80px #18031533}
+.glaze aside p{margin-bottom:32px}.glaze aside button{float:right;text-decoration:underline}
+@keyframes appear{from{opacity:0;filter:blur(12px)}}
+@keyframes pop{from{scale:.6;rotate:-22deg}}
+@keyframes bob{from{margin-top:-12px;scale:.88}to{margin-top:15px;scale:1.1}}
+.booking h2,.booking h3,.booking h4,.how h2,.signinBox h2,.manifesto h2,.logo{font-family:'Bagel Fat One',sans-serif;font-weight:400}
+body{--cream:#fff5ef;--ink:#421729;--orange:#a82c55;font-family:'DM Sans',sans-serif}
+.signinSection{background:#421729}.signinBox input{background:#ffffff10}.navcta,.searchbtn,.heroButton,.times button{border-radius:30px}
+@media(max-aspect-ratio:1/1),(max-width:760px){
+.glaze nav,.motto{display:none}.glaze header{gap:4vw}.bigword,.pastry{top:34%}.pastry{width:min(62vw,40svh)}.topping{top:22%;scale:1.4}.topping:nth-child(4),.topping:nth-child(9){display:none}
+.flavor{width:92%;bottom:15%;text-align:center}.flavor h1{font-size:clamp(27px,7.7vw,42px)}.flavor p{margin:.5em auto 1em}.buy{justify-content:center;gap:14px;margin-top:1.4em}.picker{gap:5px}.picker button{width:min(11vw,50px)}}
+@media(prefers-reduced-motion:reduce){.glaze *{animation:none!important;transition:none!important;--dx:0px;--dy:0px}}
+.glaze{transition:color .25s;touch-action:pan-y}
+.rain,.curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.curtain{z-index:2}
+.glaze .picker,.glaze .motto{z-index:3}
+.glaze .scene{animation:none}
+.glaze .pastry{animation:none;transform:perspective(860px) rotateY(0deg);transition:translate .5s ease}
+.glaze .surface{touch-action:none;cursor:none}
+.glaze .surface:hover{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='10' stroke='%23302427' fill='none'/%3E%3Ccircle cx='13' cy='13' r='1.4'/%3E%3C/svg%3E") 13 13,crosshair}
+.glaze .surface i{translate:-50% -50%;box-shadow:inset 1px 0 #ffffff66,1px 1px 2px #42122055}
+.glaze .topping{animation-name:drift,emerge;animation-direction:alternate,normal;animation-iteration-count:infinite,1;animation-timing-function:ease-in-out,cubic-bezier(.15,.75,.25,1);animation-fill-mode:both;will-change:transform,translate;transition:transform .85s ease-out}
+.glaze .topping:nth-child(3n){animation-direction:alternate-reverse,normal}
+.glaze .topping:nth-child(even){transform:translate(var(--dx),var(--dy)) perspective(450px) rotateY(17deg)}
+.glaze .topping:nth-child(odd){transform:translate(calc(-.6 * var(--dx)),calc(-.6 * var(--dy))) perspective(480px) rotateX(-18deg)}
+.glaze .topping:nth-child(7),.glaze .topping:nth-child(8){filter:blur(2px)}
+.glaze .revealed .flavor>*{animation:copyIn .36s .56s both}
+.glaze .revealed .flavor p{animation-delay:.65s}
+.glaze .revealed .flavor div{animation-delay:.72s}
+.glaze .revealed .flavor .buy{animation-delay:.78s}
+.glaze .revealed .topping{animation-timing-function:ease-in-out,cubic-bezier(.68,0,.28,1)}
+@keyframes copyIn{from{opacity:0;transform:translateY(15px)}}
+@keyframes drift{from{margin-top:-.8vh;scale:.96;translate:-56% -52%}to{margin-top:1vh;scale:1.03;translate:-44% -48%}}
+@keyframes emerge{from{opacity:0;transform:translateY(10vh) perspective(450px) rotateY(95deg) rotateZ(-35deg)}}
+@media(prefers-reduced-motion:reduce){.glaze .scene .topping,.glaze .revealed .flavor>*{animation:none!important}}
+
+.glaze .pastry{transform:perspective(1100px) rotateY(var(--yaw,0deg)) rotateX(var(--pitch,0deg));transition:transform .55s ease-out}
+.glaze .flavor{transition:opacity .24s}
+.glaze.covering .flavor{opacity:0}
+.glaze .topping{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.glaze .pastry{transform:none}}
+
+.glaze .surface{transform-origin:50% 54%;will-change:transform}
+.glaze .revealed .flavor>*{animation-delay:var(--reveal)}
+.glaze .revealed .flavor p{animation-delay:calc(var(--reveal) + 55ms)}
+.glaze .revealed .flavor div{animation-delay:calc(var(--reveal) + 100ms)}
+.glaze .revealed .flavor .buy{animation-delay:calc(var(--reveal) + 145ms)}
+.glaze .revealed .pastry{animation:glazeSettle var(--wash) cubic-bezier(.2,.7,.25,1) var(--reveal) backwards}
+
+@keyframes glazeSettle{0%{scale:.965;translate:-50% -46%}70%{scale:1.006;translate:-50% -50.5%}100%{scale:1;translate:-50% -50%}}
+@media(prefers-reduced-motion:reduce){.glaze .revealed .pastry{animation:none}}
+
+.glaze.covering .scene .flavor{opacity:0}
