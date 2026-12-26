@@ -22,3 +22,5 @@ PowerShell command to copy a fresh JWT secret to the clipboard:
     node.exe -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))" | Set-Clipboard
 
 The /todos example is available only during local development. Production uses PostgreSQL directly and needs no public Supabase keys. Run supabase/dashboards.sql after schema.sql for new databases. The configured demo database already has both migrations. Bags persist in the current browser tab until confirmation. Preorders are paid at the counter.
+
+For installations predating admin account deletion, apply supabase/account-removal.sql once. New installs include this change in dashboards.sql. Admins can add or delete accounts in Accounts. Transfer locations and resolve active reservations before removal.

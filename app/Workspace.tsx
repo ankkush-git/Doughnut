@@ -27,7 +27,7 @@ export async function Workspace({role,query:q}:{role:Role,query:Query}){
  const users=admin?await sql`select id,email,full_name,role,disabled from public.users order by created_at desc`:[]
  const bookings=await sql`select b.*,r.name,u.email,u.full_name,to_char(b.starts_at at time zone 'America/New_York','YYYY-MM-DD HH24:MI') as start,
  b.starts_at>now() as upcoming,v.rating,v.body from public.reservations b join public.restaurants r on r.id=b.restaurant_id
- join public.users u on u.id=b.diner_id left join public.reviews v on v.reservation_id=b.id
+ left join public.users u on u.id=b.diner_id left join public.reviews v on v.reservation_id=b.id
  where (${diner} and b.diner_id=${me.id}) or (not ${diner} and b.restaurant_id=${sid}::uuid)
  order by (b.status='confirmed') desc, b.starts_at`
  const popular=names.map((name,i)=>({name,units:bookings.reduce((a,b)=>a+(b.paid_at?b.boxes[i]||0:0),0)})).sort((a,b)=>b.units-a.units)
@@ -82,9 +82,33 @@ export async function Workspace({role,query:q}:{role:Role,query:Query}){
  <form className="panel" action={changePassword}><h2>Change password</h2><label>Current password<input name="current" type="password" autoComplete="current-password" required maxLength={256}/></label>
  <label>New password · at least 12 characters<input name="password" type="password" minLength={12} maxLength={256} autoComplete="new-password" required/></label><p>This signs you out on all devices.</p><Submit>Update password</Submit></form></>}
  {tab==='sites'&&<>{sites.map(r=><div key={r.id}>{locationForm(r)}</div>)}<h2>New location</h2><p>Opens daily from 08:00 to 21:00 with 20 seats per half hour. Adjust these under Hours & capacity.</p>{locationForm()}</>}
- {tab==='users'&&users.map(u=><form key={u.id} className="panel line" action={manage}>{fields('user',u.id)}<strong>{u.email}</strong>
+ {admin&&tab==='users'&&<>
+ <details className="panel accountAdd">
+  <summary>Add user</summary>
+  <form className="line" action={manage}>
+   {fields('addUser')}
+   <label>Full name<input name="name" required maxLength={70} autoComplete="off"/></label>
+   <label>Email<input name="email" type="email" required maxLength={254} autoComplete="off"/></label>
+   <label>Role<select name="role" defaultValue="diner">{Object.keys(routes).map(r=><option value={r} key={r}>{titles[r as Role]}</option>)}</select></label>
+   <label>Password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required placeholder="12+ characters"/></label>
+   <Submit>Create user</Submit>
+  </form>
+ </details>
+ {users.map(u=><article className="panel" key={u.id}>
+ <form className="line" action={manage}>{fields('user',u.id)}<strong>{u.full_name&&<>{u.full_name}<br/></>}{u.email}</strong>
  {u.id===me.id?'Your account':<><label>Role<select name="role" defaultValue={u.role}>{Object.keys(routes).map(r=><option value={r} key={r}>{titles[r as Role]}</option>)}</select></label>
- <label className="check"><input type="checkbox" defaultChecked={u.disabled} name="disabled"/>Suspend</label><Submit>Save & sign out user</Submit></>}</form>)}
+ <label className="check"><input type="checkbox" defaultChecked={u.disabled} name="disabled"/>Suspend</label><Submit>Save & sign out user</Submit></>}</form>
+ {u.id!==me.id&&<details className="accountDelete">
+  <summary>Delete user</summary>
+  <p>This permanently deletes the account and signs the user out. Past visits, sales and reviews stay on file without the account link. Reservation notes are removed.</p>
+  <form className="line" action={manage}>
+   {fields('deleteUser',u.id)}
+   <label>Type {u.email} to confirm<input type="email" name="confirmEmail" required autoComplete="off"/></label>
+   <Submit>Delete permanently</Submit>
+  </form>
+ </details>}
+ </article>)}
+ </>}
  {tab==='team'&&site&&<><form className="panel line" action={manage}>{fields('team')}<label>Staff email<input type="email" name="email" required/></label><Submit>Assign staff</Submit></form>{team.map(u=><div className="panel line" key={u.id}>{u.email}{action('remove',u.id,'Remove assignment')}</div>)}</>}
  {tab==='hours'&&site&&weekdays.map((name,i)=>{
   const h=hours.find(a=>a.weekday===i)
@@ -99,7 +123,7 @@ export async function Workspace({role,query:q}:{role:Role,query:Query}){
  {tab==='bookings'&&<form className="line filters"><input type="hidden" name="tab" value="bookings"/><input type="hidden" name="site" value={sid||''}/><label>Find<input name="search" defaultValue={q.search} placeholder="Search reservations"/></label><label>Date<input type="date" name="date" defaultValue={q.date}/></label><label>Status<select name="status" defaultValue={q.status||''}><option value="">All</option>{['confirmed','completed','no_show','cancelled'].map(s=><option key={s}>{s}</option>)}</select></label><button>Filter</button><a href={link('bookings')}>Reset</a></form>}
  {['home','bookings','reviews'].includes(tab)&&(!list.length?<p className="panel">{tab==='reviews'?'No reviews yet.':'No matching reservations yet.'}</p>:list.map(b=><article key={b.id} className="panel">
  <small>{b.start} ET · {b.party_size} guests · {b.status==='confirmed'&&b.seated_at?'Seated':b.status.replace('_',' ')}</small>
- <h3>{diner?b.name:b.full_name||b.email}</h3>
+ <h3>{diner?b.name:b.full_name||b.email||'Deleted user'}</h3>
  {!diner&&b.full_name&&<p>{b.email}</p>}
  {b.notes&&<p>{b.notes}</p>}
  {b.total>0&&<p>{b.boxes.map((n:number,i:number)=>n?n+' × '+names[i]:null).filter(Boolean).join(' · ')} · ${b.total} {b.paid_at?'paid':b.status==='confirmed'?'due at counter':''}</p>}

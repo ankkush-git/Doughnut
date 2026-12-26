@@ -1,4 +1,5 @@
 'use server'
+import {hashPassword} from '../lib/password'
 import {account,database} from '../lib/account'
 import {route,names,boxPrice,routes} from '../lib/roles'
 import {redirect} from 'next/navigation'
@@ -21,6 +22,34 @@ export async function manage(form:FormData){
    if(op==='profile'){
     check(field('name')&&field('name').length<=70)
     await sql`update public.users set full_name=${field('name')} where id=${me.id}`
+    return
+   }
+   if(op==='addUser'){
+    check(admin)
+    const email=field('email').toLowerCase(),name=field('name'),role=field('role')
+    const password=String(form.get('password')??'')
+    check(Object.hasOwn(routes,role)&&name&&name.length<=70,'Choose a role and enter a name.')
+    check(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&email.length<=254,'Enter a valid email.')
+    check(password.length>=12&&password.length<=256,'Passwords must be 12 to 256 characters.')
+    const hash=await hashPassword(password)
+    const [created]=await sql`insert into public.users(email,full_name,role,password_hash)
+     values(${email},${name},${role},${hash}) on conflict(email) do nothing returning id`
+    check(created,'An account already exists for this email.')
+    await sql`delete from public.login_limits where email=${email}`
+    return
+   }
+   if(op==='deleteUser'){
+    check(admin&&id!==me.id,'You cannot delete your own account.')
+    const [target]=await sql`select email from public.users where id=${id} for update`
+    check(target&&target.email===field('confirmEmail').toLowerCase(),'Enter the account email to confirm deletion.')
+    const [owned]=await sql`select 1 from public.restaurants where owner_id=${id} limit 1`
+    check(!owned,'Transfer all locations to another owner before deleting this account.')
+    const [active]=await sql`select 1 from public.reservations where diner_id=${id} and status in ('pending','confirmed') limit 1`
+    check(!active,'Resolve this user’s active reservations before deleting their account.')
+    await sql`update public.reviews set diner_id=null where diner_id=${id}`
+    await sql`update public.reservations set diner_id=null,notes=null where diner_id=${id}`
+    await sql`delete from public.login_limits where email=${target.email}`
+    await sql`delete from public.users where id=${id}`
     return
    }
    if(op==='user'){
@@ -138,7 +167,7 @@ export async function manage(form:FormData){
     }
    }
   })
-  params.set('message','Saved')
+  params.set('message',op==='addUser'?'User created.':op==='deleteUser'?'User deleted.':'Saved')
  }catch(error){params.set('message',error instanceof Problem?error.message:'Could not save. Check your entry and try again.')}
  revalidatePath('/','layout')
  redirect(route(me.role)+'?'+params)

@@ -1,13 +1,10 @@
 'use server'
 import {route} from '../lib/roles'
-import { randomBytes,scrypt,timingSafeEqual } from 'node:crypto'
+import {derive,hashPassword} from '../lib/password'
+import { timingSafeEqual } from 'node:crypto'
 import { account,database,issue,logout } from '../lib/account'
 import { redirect } from 'next/navigation'
 
-function derive(password:string,salt:string){
-  return new Promise<Buffer>((resolve,reject)=>scrypt(password,salt,64,
-    {N:131072,r:8,p:1,maxmem:192*1024*1024},(err,out)=>err?reject(err):resolve(out)))
-}
 export async function authenticate(previous:string,form:FormData){
   const email=String(form.get('email')??'').trim().toLowerCase()
   const password=String(form.get('password')??'')
@@ -24,8 +21,7 @@ export async function authenticate(previous:string,form:FormData){
     if(attempt.count>8)return 'Too many attempts. Try again in 10 minutes.'
     let id:string
     if(signup){
-      const salt=randomBytes(16).toString('hex')
-      const hash=salt+':'+(await derive(password,salt)).toString('hex')
+      const hash=await hashPassword(password)
       const [user]=await sql`insert into public.users(email,password_hash) values(${email},${hash}) on conflict do nothing returning id`
       if(!user)return 'Unable to register. Try signing in.'
       id=user.id
@@ -59,8 +55,7 @@ export async function changePassword(form:FormData){
  const [salt,hash]=record.password_hash.split(':')
  if(!timingSafeEqual(await derive(current,salt),Buffer.from(hash,'hex')))
   redirect(failure+'Current+password+is+incorrect.')
- const nextSalt=randomBytes(16).toString('hex')
- const nextHash=nextSalt+':'+(await derive(password,nextSalt)).toString('hex')
+ const nextHash=await hashPassword(password)
  await sql.begin(async tx=>{
   const [updated]=await tx`update public.users set password_hash=${nextHash} where id=${user.id} and password_hash=${record.password_hash} returning id`
   if(updated)await tx`delete from public.login_sessions where user_id=${user.id}`

@@ -19,4 +19,7 @@ insert into public.restaurant_hours(restaurant_id,weekday,opens_at,closes_at,cap
 select r.id,d,'08:00','21:00',20 from public.restaurants r join public.users o on o.id=r.owner_id
 cross join generate_series(0,6) d where o.email='owner@glazier.example' and r.name='Glazier Brooklyn'
 and not exists(select 1 from public.restaurant_hours where restaurant_id=r.id);
+-- Keep completed visits and reviews after the account is removed.
+alter table public.reservations alter column diner_id drop not null;
+alter table public.reviews alter column diner_id drop not null;
 commit;
