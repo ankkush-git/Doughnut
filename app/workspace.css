@@ -1,0 +1,39 @@
+.desk{--accent:#f8cedd;--text:#421729;min-height:100svh;background:#fff7ee;color:#421729;padding:0 5vw 8vh;font:500 15px/1.45 'DM Sans',sans-serif}
+.desk.admin{--accent:#663076;--text:#fff1fe}
+.desk.staff{--accent:#fff18a;--text:#493507}
+.desk.restaurant_owner{--accent:#efb373;--text:#46200d}
+.desk header,.desk .line,.deskHero,.desk .product,.desk .check{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.desk header{padding:24px 0;gap:24px}
+.desk .brand{font:400 28px/1 'Bagel Fat One';margin-right:auto}
+.deskBody{display:grid;grid-template-columns:200px minmax(0,1fr);gap:3vw;max-width:1536px;margin:auto}
+.desk nav{display:flex;flex-direction:column;gap:5px;align-self:start;position:sticky;top:20px}
+.desk nav a,.desk .quiet,.desk .pill,.desk button{font:500 14px 'DM Sans';border-radius:40px;border:none;padding:13px 19px;cursor:pointer;transition:background .2s,transform .2s}
+.desk nav a:hover,.desk .quiet{background:#f7e7de}
+.desk nav a[aria-current],.desk .pill,.desk button{background:#421729;color:#fff6ec}
+.desk button:hover,.desk .pill:hover{background:#842848;transform:translateY(-2px)}
+.desk button:disabled{opacity:.65}
+.deskHero{background:var(--accent);color:var(--text);border-radius:36px;justify-content:space-between;padding:clamp(22px,4vw,58px);position:relative;overflow:hidden;min-height:210px;margin-bottom:24px}
+.deskHero>div{max-width:74%;overflow-wrap:anywhere;z-index:1}
+.desk small{font:12px monospace;letter-spacing:.09em;text-transform:uppercase}
+.desk h1,.desk h2,.desk h3,.metrics b{font:400 clamp(36px,5vw,82px)/1.04 'Bagel Fat One';letter-spacing:-.035em;margin:12px 0}
+.deskHero img{width:23%;position:absolute;right:4%;transform:rotate(12deg);filter:drop-shadow(0 12px 9px #42172933)}
+.desk h2{font-size:34px;margin:28px 0 15px}
+.desk h3{font-size:26px;overflow-wrap:anywhere}
+.desk .panel,.desk .filters,.desk .flash{background:#fff;border:1px solid #eeded7;border-radius:24px;margin:16px 0;padding:clamp(16px,2.2vw,34px);overflow-wrap:anywhere}
+.desk .flash{background:#fff18a}
+.desk form.line{align-items:end}
+.desk .line strong{margin-right:auto}
+.desk label{display:grid;gap:6px;font-size:13px;flex:1;min-width:125px}
+.desk .check{min-width:105px;gap:6px;align-self:center}
+.desk input:not([type=checkbox]),.desk select{font:500 15px 'DM Sans';border-radius:14px;background:#fff7ee;color:inherit;border:1px solid #e7d7cd;padding:12px;width:100%;min-width:0}
+.desk input[type=checkbox]{accent-color:#842848;width:20px;height:20px}
+.desk .product{font-size:16px;padding:12px 0;border-bottom:1px solid #eeded7}
+.desk .product img{width:52px}
+.desk .product>:last-child{margin-left:auto;width:auto}
+.desk .product input:last-child{width:20px}
+.desk .product:last-of-type,.desk .visit .line,.desk .panel>label:not(.product,.check){margin-bottom:18px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.metrics div{padding:22px;background:#f8cedd;border-radius:24px}
+.metrics div:nth-child(2){background:#fff18a}.metrics div:nth-child(3){background:#efb373}
+.metrics b{display:block;font-size:44px}
+@media(max-width:840px){.deskBody{display:block}.desk nav{flex-direction:row;overflow:auto;position:static;padding-bottom:16px;white-space:nowrap}.desk .brand{font-size:21px}.desk header{gap:12px}.desk .metrics{gap:6px}.metrics div{padding:12px;font-size:12px;border-radius:16px}.metrics b{font-size:27px}.deskHero img{width:29%;right:1%}.deskHero{min-height:165px}.desk .line{gap:10px}.desk .product{font-size:14px;gap:6px}.desk .product img{width:36px}.desk .product select{padding:7px}.desk .panel label{max-width:100%}.desk header button{padding:10px 13px}}

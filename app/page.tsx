@@ -1,23 +1,35 @@
 'use client';
 import Glaze,{flavors} from './Glaze';
 import SignInForm from './SignInForm';
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import { ArrowRight, CalendarDays, Clock3, MapPin, Minus, Plus, Users, ShoppingBag } from 'lucide-react';
 
 export default function Home(){
- const [party,setParty]=useState(2), [date,setDate]=useState('2026-12-23'), [area,setArea]=useState('Brooklyn'), [time,setTime]=useState('7:00 PM'),[notice,setNotice]=useState('');
+ const [party,setParty]=useState(2), [date,setDate]=useState(''), [area,setArea]=useState('Brooklyn'), [time,setTime]=useState('7:00 PM');
  const [bag,pack]=useState<number[]>(()=>flavors.map(()=>0))
  const [open,show]=useState(false)
+ useEffect(()=>{
+   if(new URLSearchParams(location.search).has('signin')){
+    document.getElementById('signin')?.scrollIntoView({behavior:'instant'})
+    document.querySelector<HTMLInputElement>('#signin input[name=email]')?.focus({preventScroll:true})
+   }
+   setDate(new Date(Date.now()+86400000).toISOString().slice(0,10))
+   const saved=sessionStorage.getItem('glazierBag')
+   if(saved)pack(JSON.parse(saved))
+ },[])
  function add(index:number,amount:number){
-   pack(previous=>previous.map((count,j)=>j===index?Math.max(0,count+amount):count))
+   const next=bag.map((count,j)=>j===index?Math.min(12,Math.max(0,count+amount)):count)
+   pack(next)
+   sessionStorage.setItem('glazierBag',JSON.stringify(next))
    show(true)
  }
  function reserve(){
-   setNotice([area,date,time,party+' guests'].join(' · ')+'. Sign in to continue.')
-   document.getElementById('signin')?.scrollIntoView({behavior:'smooth'})
+   const hour=Number(time.split(':')[0])+12
+   sessionStorage.setItem('glazierVisit',JSON.stringify({date,area,party,start:date+' '+hour+':'+time.slice(2,4)}))
+   location.assign('/diner')
  }
  return <main id="top"><Glaze bag={bag} open={open} show={show} add={add}/>
- <section className="booking" id="discover"><div className="bookingTop"><div><div className="eyebrow dark"><span>&#10035;</span> GLAZIER &nbsp; / &nbsp; RESERVATIONS</div><h2>Find a table<span className="period">.</span></h2><p>Pick a neighborhood, a time and your favorite people.</p></div><img className="bookingFruit" src="/glaze/t1.png" alt=""/></div><div className="searchbar"><label><MapPin size={19}/><span>WHERE</span><select value={area} onChange={e=>setArea(e.target.value)}><option>Brooklyn</option><option>Manhattan</option><option>Queens</option><option>All New York</option></select></label><label><CalendarDays size={19}/><span>WHEN</span><input aria-label="Date" type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label><Clock3 size={19}/><span>TIME</span><select value={time} onChange={e=>setTime(e.target.value)}><option>7:00 PM</option><option>6:00 PM</option><option>6:30 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option></select></label><label className="party"><Users size={19}/><span>WHO</span><div className="stepper"><button onClick={()=>setParty(Math.max(1,party-1))}><Minus size={14}/></button><b>{party} guests</b><button onClick={()=>setParty(Math.min(12,party+1))}><Plus size={14}/></button></div></label><button className="searchbtn" onClick={reserve} disabled={!date}>Continue <ArrowRight size={17}/></button></div>
+ <section className="booking" id="discover"><div className="bookingTop"><div><div className="eyebrow dark"><span>&#10035;</span> GLAZIER &nbsp; / &nbsp; RESERVATIONS</div><h2>Find a table<span className="period">.</span></h2><p>Pick a neighborhood, a time and your favorite people.</p></div><img className="bookingFruit" src="/glaze/t1.png" alt=""/></div><div className="searchbar"><label><MapPin size={19}/><span>WHERE</span><select value={area} onChange={e=>setArea(e.target.value)}><option>Brooklyn</option><option>All New York</option></select></label><label><CalendarDays size={19}/><span>WHEN</span><input aria-label="Date" type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label><Clock3 size={19}/><span>TIME</span><select value={time} onChange={e=>setTime(e.target.value)}><option>7:00 PM</option><option>6:00 PM</option><option>6:30 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option></select></label><label className="party"><Users size={19}/><span>WHO</span><div className="stepper"><button onClick={()=>setParty(Math.max(1,party-1))}><Minus size={14}/></button><b>{party} guests</b><button onClick={()=>setParty(Math.min(12,party+1))}><Plus size={14}/></button></div></label><button className="searchbtn" onClick={reserve} disabled={!date}>Continue <ArrowRight size={17}/></button></div>
  </section>
  <section id="menu" className="donutMenu">
   <div className="menuHeading"><div><span className="eyebrow">GLAZIER &nbsp; / &nbsp; FIVE FLAVORS</span><h2>Our menu</h2></div>
@@ -37,7 +49,7 @@ export default function Home(){
  <a href="#menu" className="textlink">Explore all five flavors <ArrowRight size={16}/></a></div></section>
  <section className="how" id="how"><span className="eyebrow">GLAZIER &nbsp; / &nbsp; HOW IT WORKS</span><h2>Meet for a treat.</h2>
  <div className="steps">{[['Pick your crew','Choose a neighborhood, a date and a party size.'],['Find your table','Choose your time and sign in to continue.'],['Save room for glaze','Bring your friends and split a half-dozen.']].map(([title,copy],n)=><div key={title}><img src={'/glaze/d'+[0,1,3][n]+'.png'} alt=""/><span>0{n+1} / 03</span><h3>{title}</h3><p>{copy}</p></div>)}</div></section>
- <section className="signinSection" id="signin"><div className="signinBox"><div><span className="eyebrow">&#10035; &nbsp;PICK UP WHERE YOU LEFT OFF</span><h2>Welcome<br/>back.</h2><p>Sign in to your Glazier account.</p></div><div>{notice&&<p>{notice}</p>}<SignInForm/></div></div></section>
+ <section className="signinSection" id="signin"><div className="signinBox"><div><span className="eyebrow">&#10035; &nbsp;PICK UP WHERE YOU LEFT OFF</span><h2>Welcome<br/>back.</h2><p>Sign in to your Glazier account. <a href="/dashboard">Open dashboard →</a></p></div><div><SignInForm/></div></div></section>
  <footer><a className="logo" href="#top">Glazier<span>®</span></a><span>Dipped once. Thought about all day.</span><span>© 2026 Glazier · Glazier Doughnuts</span></footer>
  </main>
 }

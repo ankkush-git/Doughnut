@@ -6,7 +6,7 @@ Set DATABASE_URL in .env.local to the Supabase pooler connection string with the
 
 Run npm ci then npm run dev. Open http://localhost:3000/#signin. Registration creates a diner. Assign restaurant_owner, staff or admin in the database only. Signed sessions expire after eight hours and sign-out revokes the session. Use HTTPS in production.
 
-The account pages display identity and role. Restaurant discovery uses sample data and reservations are not persisted.
+Use /dashboard for role routing. Admins manage accounts and locations at /admin. Owners use /owner for schedules, staff assignments, reports and stock. The /staff queue is scoped to assigned locations. Diners book and review visits at /diner. Reservations, service history and preorders are stored in PostgreSQL.
 
 ## Deploy on Vercel
 
@@ -21,4 +21,4 @@ PowerShell command to copy a fresh JWT secret to the clipboard:
 
     node.exe -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))" | Set-Clipboard
 
-The /todos example is available only during local development. Production uses PostgreSQL directly and needs no public Supabase keys. Bag contents are in memory and the reservation form does not submit bookings.
+The /todos example is available only during local development. Production uses PostgreSQL directly and needs no public Supabase keys. Run supabase/dashboards.sql after schema.sql for new databases. The configured demo database already has both migrations. Bags persist in the current browser tab until confirmation. Preorders are paid at the counter.

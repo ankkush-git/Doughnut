@@ -39,8 +39,8 @@ async function identity(){
 export async function account(){
   const session=await identity()
   if(!session)redirect('/#signin')
-  const [user]=await database()`select u.id,u.email,u.role from public.users u join public.login_sessions s on s.user_id=u.id
-    where u.id=${session.id} and s.id=${session.sid} and s.expires_at>now()`
+  const [user]=await database()`select u.id,u.email,u.role,u.full_name from public.users u join public.login_sessions s on s.user_id=u.id
+    where not u.disabled and u.id=${session.id} and s.id=${session.sid} and s.expires_at>now()`
   if(!user)redirect('/#signin')
   return user
 }
